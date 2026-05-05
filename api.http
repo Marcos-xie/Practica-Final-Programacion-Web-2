@@ -1,0 +1,278 @@
+@baseUrl = http://localhost:3000
+@token = {{login.response.body.token}}
+
+### ========== AUTH ==========
+
+### Registro
+POST {{baseUrl}}/api/user/register
+Content-Type: application/json
+
+{
+  "email": "marcos@test.com",
+  "password": "password123"
+}
+
+### Validar email
+PUT {{baseUrl}}/api/user/validation
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "code": "123456"
+}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/user/login
+Content-Type: application/json
+
+{
+  "email": "marcos@test.com",
+  "password": "password123"
+}
+
+### Obtener usuario
+GET {{baseUrl}}/api/user
+Authorization: Bearer {{token}}
+
+### Actualizar datos personales
+PUT {{baseUrl}}/api/user/register
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Marcos",
+  "lastName": "Álvarez",
+  "nif": "12345678A"
+}
+
+### Crear compañía
+PATCH {{baseUrl}}/api/user/company
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Construcciones Álvarez S.L.",
+  "cif": "B12345678",
+  "isFreelance": false,
+  "address": {
+    "street": "Calle Mayor",
+    "number": "10",
+    "postal": "28001",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+### Subir logo
+PATCH {{baseUrl}}/api/user/logo
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="logo"; filename="logo.png"
+Content-Type: image/png
+
+< ./uploads/logo.png
+--boundary--
+
+### Eliminar usuario (soft)
+DELETE {{baseUrl}}/api/user?soft=true
+Authorization: Bearer {{token}}
+
+### ========== CLIENTS ==========
+
+### Crear cliente
+POST {{baseUrl}}/api/client
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Construcciones García S.L.",
+  "cif": "A87654321",
+  "email": "contacto@garcia.es",
+  "phone": "912345678",
+  "address": {
+    "street": "Avenida de la Constitución",
+    "number": "5",
+    "postal": "28002",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+### Listar clientes
+GET {{baseUrl}}/api/client?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Listar clientes filtrados por nombre
+GET {{baseUrl}}/api/client?name=García
+Authorization: Bearer {{token}}
+
+### Obtener un cliente
+GET {{baseUrl}}/api/client/CLIENT_ID
+Authorization: Bearer {{token}}
+
+### Actualizar cliente
+PUT {{baseUrl}}/api/client/CLIENT_ID
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "García Renovado S.L.",
+  "phone": "918765432"
+}
+
+### Archivar cliente (soft delete)
+DELETE {{baseUrl}}/api/client/CLIENT_ID?soft=true
+Authorization: Bearer {{token}}
+
+### Borrar cliente (hard delete)
+DELETE {{baseUrl}}/api/client/CLIENT_ID
+Authorization: Bearer {{token}}
+
+### Listar clientes archivados
+GET {{baseUrl}}/api/client/archived
+Authorization: Bearer {{token}}
+
+### Restaurar cliente
+PATCH {{baseUrl}}/api/client/CLIENT_ID/restore
+Authorization: Bearer {{token}}
+
+### ========== PROJECTS ==========
+
+### Crear proyecto
+POST {{baseUrl}}/api/project
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Reforma Oficina Central",
+  "projectCode": "PROJ-001",
+  "client": "CLIENT_ID",
+  "email": "proyecto@garcia.es",
+  "notes": "Reforma integral de la planta baja",
+  "address": {
+    "street": "Paseo de la Castellana",
+    "number": "100",
+    "postal": "28046",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+### Listar proyectos
+GET {{baseUrl}}/api/project?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Filtrar por cliente
+GET {{baseUrl}}/api/project?client=CLIENT_ID
+Authorization: Bearer {{token}}
+
+### Obtener un proyecto
+GET {{baseUrl}}/api/project/PROJECT_ID
+Authorization: Bearer {{token}}
+
+### Actualizar proyecto
+PUT {{baseUrl}}/api/project/PROJECT_ID
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Reforma Oficina Central - Fase 2",
+  "active": true
+}
+
+### Archivar proyecto
+DELETE {{baseUrl}}/api/project/PROJECT_ID?soft=true
+Authorization: Bearer {{token}}
+
+### Listar archivados
+GET {{baseUrl}}/api/project/archived
+Authorization: Bearer {{token}}
+
+### Restaurar proyecto
+PATCH {{baseUrl}}/api/project/PROJECT_ID/restore
+Authorization: Bearer {{token}}
+
+### ========== DELIVERY NOTES ==========
+
+### Crear albarán (horas)
+POST {{baseUrl}}/api/deliverynote
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "project": "PROJECT_ID",
+  "client": "CLIENT_ID",
+  "format": "hours",
+  "description": "Jornada de instalación eléctrica",
+  "workDate": "2025-06-15",
+  "hours": 8,
+  "workers": [
+    { "name": "Juan Pérez", "hours": 4 },
+    { "name": "Ana López", "hours": 4 }
+  ]
+}
+
+### Crear albarán (material)
+POST {{baseUrl}}/api/deliverynote
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "project": "PROJECT_ID",
+  "client": "CLIENT_ID",
+  "format": "material",
+  "description": "Entrega de cemento",
+  "workDate": "2025-06-16",
+  "material": "Cemento Portland",
+  "quantity": 50,
+  "unit": "kg"
+}
+
+### Listar albaranes
+GET {{baseUrl}}/api/deliverynote?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Filtrar por formato
+GET {{baseUrl}}/api/deliverynote?format=hours
+Authorization: Bearer {{token}}
+
+### Filtrar por rango de fechas
+GET {{baseUrl}}/api/deliverynote?from=2025-06-01&to=2025-06-30
+Authorization: Bearer {{token}}
+
+### Obtener un albarán
+GET {{baseUrl}}/api/deliverynote/DELIVERYNOTE_ID
+Authorization: Bearer {{token}}
+
+### Descargar PDF
+GET {{baseUrl}}/api/deliverynote/pdf/DELIVERYNOTE_ID
+Authorization: Bearer {{token}}
+
+### Firmar albarán
+PATCH {{baseUrl}}/api/deliverynote/DELIVERYNOTE_ID/sign
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="signature"; filename="firma.png"
+Content-Type: image/png
+
+< ./firma.png
+--boundary--
+
+### Borrar albarán
+DELETE {{baseUrl}}/api/deliverynote/DELIVERYNOTE_ID
+Authorization: Bearer {{token}}
+
+### ========== HEALTH ==========
+
+### Health check
+GET {{baseUrl}}/health
+
+### ========== SWAGGER ==========
+
+### Documentación Swagger
+GET {{baseUrl}}/api-docs
