@@ -112,6 +112,59 @@ describe('DELETE /api/deliverynote/:id', () => {
     const res = await request.delete('/api/deliverynote/000000000000000000000000').set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(404);
   });
+
+  it('should return 409 when trying to delete a signed delivery note', async () => {
+    await setupAll();
+    const cr = await request.post('/api/deliverynote').set('Authorization', `Bearer ${token}`).send({
+      project: projectId, client: clientId, format: 'hours', description: 'Firmado', workDate: '2025-06-15', hours: 8
+    });
+    const id = cr.body.data.deliveryNote._id;
+
+    const { DeliveryNote } = await import('../src/models/DeliveryNote.js');
+    await DeliveryNote.findByIdAndUpdate(id, { signed: true, signedAt: new Date() });
+
+    const res = await request.delete(`/api/deliverynote/${id}`).set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(409);
+  });
+});
+
+describe('GET /api/deliverynote/:id — shape', () => {
+  it('should return an object with format, workers, description and workDate', async () => {
+    await setupAll();
+    const cr = await request.post('/api/deliverynote').set('Authorization', `Bearer ${token}`).send({
+      project: projectId, client: clientId, format: 'hours', description: 'Shape test', workDate: '2025-06-20', hours: 5,
+      workers: [{ name: 'Luis', hours: 5 }]
+    });
+    const id = cr.body.data.deliveryNote._id;
+
+    const res = await request.get(`/api/deliverynote/${id}`).set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.deliveryNote).toMatchObject({
+      format: expect.any(String),
+      workers: expect.any(Array),
+      description: expect.any(String),
+      workDate: expect.any(String)
+    });
+  });
+});
+
+describe('GET /api/deliverynote?format=hours — filter contract', () => {
+  it('should only return delivery notes with format hours', async () => {
+    await setupAll();
+    await request.post('/api/deliverynote').set('Authorization', `Bearer ${token}`).send({
+      project: projectId, client: clientId, format: 'material', description: 'Mat', workDate: '2025-06-15', material: 'Arena', quantity: 20, unit: 'kg'
+    });
+    await request.post('/api/deliverynote').set('Authorization', `Bearer ${token}`).send({
+      project: projectId, client: clientId, format: 'hours', description: 'Hrs', workDate: '2025-06-16', hours: 6
+    });
+
+    const res = await request.get('/api/deliverynote?format=hours').set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBeGreaterThanOrEqual(1);
+    res.body.data.forEach((note) => {
+      expect(note.format).toBe('hours');
+    });
+  });
 });
 
 describe('GET /api/deliverynote/pdf/:id', () => {
