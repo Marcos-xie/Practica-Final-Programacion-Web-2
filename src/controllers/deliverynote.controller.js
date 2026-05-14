@@ -218,7 +218,7 @@ export const deleteDeliveryNote = async (req, res, next) => {
     }
 
     if (deliveryNote.signed) {
-      return next(AppError.badRequest('Cannot delete a signed delivery note'));
+      return next(AppError.conflict('Cannot delete a signed delivery note'));
     }
 
     await DeliveryNote.findByIdAndDelete(deliveryNote._id);

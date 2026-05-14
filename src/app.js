@@ -12,7 +12,9 @@ import apiRouter from './routes/index.js';
 const app = express();
 
 app.use(helmet());
-app.use('/api', limiter);
+if (process.env.NODE_ENV !== 'test') {
+  app.use('/api', limiter);
+}
 
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));

@@ -32,15 +32,15 @@ export const errorHandler = (err, req, res, next) => {
     return res.status(401).json({ status: 'fail', message: 'Your token has expired. Please log in again.' });
   }
 
+  if (err.statusCode >= 500) {
+    logToSlack(err, req);
+  }
+
   if (err.isOperational) {
     return res.status(err.statusCode).json({
       status: err.status,
       message: err.message
     });
-  }
-
-  if (err.statusCode >= 500) {
-    logToSlack(err, req);
   }
 
   console.error('ERROR', err);
